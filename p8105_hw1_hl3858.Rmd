@@ -1,0 +1,82 @@
+---
+title: "P8105 Homework 1 — hl3858"
+author: "HsuanYi Lee (hl3858)"
+output: github_document
+editor_options:
+  chunk_output_type: console
+---
+```{r setup, include=FALSE}
+
+library(moderndive) 
+library(ggplot2)     
+library(dplyr) 
+library(tibble)
+set.seed(8105)
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+```
+# Problem 0.1
+
+This repository is an R Project using Git, and this report renders to `github_document`.  
+No package installation occurs in this document.
+
+```{r}
+sessionInfo()
+```
+# Problem 0.2 (style note)
+
+- Meaningful object names; one command per line; minimal libraries; brief explanations.
+
+# Problem 1
+
+```{r}
+data("early_january_weather")
+```
+
+**Size:** `r nrow(early_january_weather)` × `r ncol(early_january_weather)`  
+**Mean temp:** `r round(mean(early_january_weather$temp, na.rm = TRUE), 1)` °F  
+**Variables:** `r paste(names(early_january_weather), collapse = ", ")`
+
+```{r fig.height=4.5, fig.width=7}
+p1 <- ggplot(early_january_weather,
+             aes(x = time_hour, y = temp, color = humid)) +
+  geom_point(alpha = 0.7) +
+  labs(x = "Time (hourly)", y = "Temperature (°F)", color = "Humidity",
+       title = "NYC Early January Weather: Temperature over Time") +
+  theme_minimal()
+p1
+```
+
+```{r}
+ggsave("temp_vs_time.png", plot = p1, width = 8, height = 5, dpi = 300)
+```
+
+# Problem 2
+
+```{r}
+df2 <- tibble(
+  num_norm = rnorm(10),
+  is_pos   = num_norm > 0,
+  chr_10   = sample(letters[1:3], 10, TRUE),
+  fct_10   = factor(chr_10, levels = c("a","b","c"))
+)
+df2
+```
+
+```{r}
+mean_num   <- mean(pull(df2, num_norm))
+mean_logi  <- mean(pull(df2, is_pos))
+mean_char_try <- try(mean(pull(df2, chr_10)), silent = TRUE)
+mean_fct_try  <- try(mean(pull(df2, fct_10)),  silent = TRUE)
+
+mean_num; mean_logi; mean_char_try; mean_fct_try
+```
+
+```{r, results='hide'}
+num_from_logi <- as.numeric(pull(df2, is_pos)) 
+num_from_char <- as.numeric(pull(df2, chr_10)) 
+num_from_fct  <- as.numeric(pull(df2, fct_10)) 
+
+mean(num_from_logi)
+mean(num_from_char, na.rm = TRUE)
+mean(num_from_fct)
+```
